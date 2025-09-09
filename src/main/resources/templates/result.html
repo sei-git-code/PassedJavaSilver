@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Java Silver クイズ結果</title>
+    <link rel="stylesheet" th:href="@{/css/quiz.css}" />
+    <style>
+      .result-container {
+        text-align: center;
+        padding: 40px 20px;
+      }
+
+      .result-title {
+        font-size: 32px;
+        color: #7dd3c0;
+        margin-bottom: 30px;
+      }
+
+      .score-display {
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        padding: 30px;
+        margin: 20px 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .score-number {
+        font-size: 48px;
+        font-weight: bold;
+        color: #28a745;
+        margin: 20px 0;
+      }
+
+      .score-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .detail-item {
+        background-color: #ffffff;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 4px solid #7dd3c0;
+      }
+
+      .detail-label {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 5px;
+      }
+
+      .detail-value {
+        font-size: 24px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .action-buttons {
+        margin-top: 40px;
+      }
+
+      .btn-restart {
+        background-color: #7dd3c0;
+        color: white;
+        padding: 15px 30px;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 0 10px;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .btn-restart:hover {
+        background-color: #6bb8a6;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="result-container">
+      <h1 class="result-title">クイズ完了！</h1>
+
+      <div class="score-display">
+        <h2>結果</h2>
+        <div class="score-number" th:text="${quizSession.totalQuestions}">
+          60
+        </div>
+        <p>
+          問中 <span th:text="${quizSession.totalQuestions}">60</span> 問完了
+        </p>
+      </div>
+
+      <div class="score-details">
+        <div class="detail-item">
+          <div class="detail-label">総問題数</div>
+          <div class="detail-value" th:text="${quizSession.totalQuestions}">
+            60
+          </div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">レビュー数</div>
+          <div class="detail-value" th:text="${quizSession.reviewCount}">0</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">開始時間</div>
+          <div
+            class="detail-value"
+            th:text="${#temporals.format(quizSession.startTime, 'HH:mm:ss')}"
+          >
+            10:00:00
+          </div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">終了時間</div>
+          <div
+            class="detail-value"
+            th:text="${#temporals.format(quizSession.endTime, 'HH:mm:ss')}"
+          >
+            10:30:00
+          </div>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <a href="/start" class="btn-restart">新しいクイズを開始</a>
+      </div>
+    </div>
+
+    <script>
+      // クイズ完了時にセッションストレージをクリア
+      sessionStorage.removeItem("quizStartTime");
+    </script>
+  </body>
+</html>

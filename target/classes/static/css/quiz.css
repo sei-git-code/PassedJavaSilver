@@ -1,0 +1,256 @@
+/* リセットとベーススタイル */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Hiragino Sans", "ヒラギノ角ゴシック", "Yu Gothic", "メイリオ",
+    sans-serif;
+  background-color: #ffffff;
+  color: #333333;
+  line-height: 1.6;
+}
+
+/* ヘッダー */
+.header {
+  background-color: #7dd3c0;
+  padding: 15px 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.question-progress {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333333;
+}
+
+.timer-section {
+  text-align: right;
+}
+
+.review-count {
+  font-size: 14px;
+  color: #333333;
+  margin-bottom: 5px;
+}
+
+.timer {
+  font-size: 24px;
+  font-weight: bold;
+  color: #e74c3c;
+  background-color: rgba(255, 255, 255, 0.2);
+  padding: 5px 10px;
+  border-radius: 5px;
+  display: inline-block;
+}
+
+/* メインコンテンツ */
+.main-content {
+  padding: 40px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  min-height: calc(100vh - 200px);
+}
+
+.question-container {
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  padding: 30px;
+}
+
+.question-text {
+  font-size: 18px;
+  line-height: 1.8;
+  margin-bottom: 30px;
+  white-space: pre-line;
+  background-color: #f8f9fa;
+  padding: 20px;
+  border-radius: 5px;
+  border-left: 4px solid #7dd3c0;
+}
+
+.answer-form {
+  margin-top: 20px;
+}
+
+.answer-options {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.answer-option {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.answer-option:hover {
+  background-color: #e9ecef;
+  border-color: #7dd3c0;
+}
+
+.answer-option input[type="radio"] {
+  margin-right: 15px;
+  transform: scale(1.2);
+  accent-color: #7dd3c0;
+}
+
+.answer-option input[type="radio"]:checked + label {
+  font-weight: bold;
+  color: #7dd3c0;
+}
+
+.answer-option label {
+  cursor: pointer;
+  font-size: 16px;
+  flex: 1;
+}
+
+.answer-option:has(input[type="radio"]:checked) {
+  background-color: #e8f5f3;
+  border-color: #7dd3c0;
+  box-shadow: 0 0 0 2px rgba(125, 211, 192, 0.2);
+}
+
+/* フッター */
+.footer {
+  background-color: #7dd3c0;
+  padding: 20px;
+  box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.footer-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.btn {
+  padding: 12px 30px;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 100px;
+}
+
+.btn-review {
+  background-color: #ffffff;
+  color: #7dd3c0;
+  border: 2px solid #7dd3c0;
+}
+
+.btn-review:hover {
+  background-color: #7dd3c0;
+  color: #ffffff;
+}
+
+.btn-back {
+  background-color: #6c757d;
+  color: #ffffff;
+}
+
+.btn-back:hover {
+  background-color: #5a6268;
+}
+
+.btn-next {
+  background-color: #28a745;
+  color: #ffffff;
+}
+
+.btn-next:hover {
+  background-color: #218838;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* レスポンシブデザイン */
+@media (max-width: 768px) {
+  .header-content {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .timer-section {
+    text-align: center;
+  }
+
+  .main-content {
+    padding: 20px 10px;
+    margin-bottom: 100px;
+  }
+
+  .question-container {
+    padding: 20px;
+  }
+
+  .question-text {
+    font-size: 16px;
+  }
+
+  .footer-buttons {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn {
+    width: 100%;
+    max-width: 200px;
+  }
+}
+
+/* アニメーション */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.question-container {
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* レビュー状態のスタイル */
+.answer-option.reviewed {
+  border-color: #ffc107;
+  background-color: #fff3cd;
+}
+
+.answer-option.reviewed:has(input[type="radio"]:checked) {
+  background-color: #ffeaa7;
+  border-color: #fdcb6e;
+}

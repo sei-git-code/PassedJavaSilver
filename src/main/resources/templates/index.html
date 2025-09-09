@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Java Silver クイズ</title>
+    <style>
+      body {
+        font-family: "Hiragino Sans", "ヒラギノ角ゴシック", "Yu Gothic",
+          "メイリオ", sans-serif;
+        background-color: #f8f9fa;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      .container {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+      }
+
+      h1 {
+        color: #7dd3c0;
+        margin-bottom: 20px;
+        font-size: 2.5em;
+      }
+
+      p {
+        color: #666;
+        margin-bottom: 30px;
+        line-height: 1.6;
+      }
+
+      .btn-start {
+        background-color: #7dd3c0;
+        color: white;
+        padding: 15px 40px;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: background-color 0.3s ease;
+      }
+
+      .btn-start:hover {
+        background-color: #6bb8a6;
+      }
+
+      .info {
+        background-color: #e8f5f3;
+        border-left: 4px solid #7dd3c0;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 4px;
+      }
+
+      .info h3 {
+        margin: 0 0 10px 0;
+        color: #7dd3c0;
+      }
+
+      .info ul {
+        margin: 0;
+        padding-left: 20px;
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Java Silver クイズ</h1>
+      <p>Java Silver試験の模擬問題にチャレンジしましょう！</p>
+
+      <div class="info">
+        <h3>試験概要</h3>
+        <ul>
+          <li>問題数: 60問</li>
+          <li>制限時間: 90分</li>
+          <li>問題形式: 4択問題</li>
+          <li>レビュー機能付き</li>
+        </ul>
+      </div>
+
+      <a href="/start" class="btn-start">クイズを開始</a>
+    </div>
+
+    <script>
+      // 新しいクイズ開始時にセッションストレージをクリア
+      sessionStorage.removeItem("quizStartTime");
+    </script>
+  </body>
+</html>
