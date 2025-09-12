@@ -78,6 +78,10 @@ body {
   padding: 20px;
   border-radius: 5px;
   border-left: 4px solid #7dd3c0;
+  font-family: "Courier New", "Monaco", "Menlo", "Ubuntu Mono", monospace;
+  overflow-x: auto;
+  max-height: 400px;
+  overflow-y: auto;
 }
 
 .answer-form {
@@ -92,13 +96,14 @@ body {
 
 .answer-option {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   padding: 15px;
   background-color: #f8f9fa;
   border: 2px solid #e9ecef;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.3s ease;
+  min-height: 60px;
 }
 
 .answer-option:hover {
@@ -108,8 +113,10 @@ body {
 
 .answer-option input[type="radio"] {
   margin-right: 15px;
+  margin-top: 3px;
   transform: scale(1.2);
   accent-color: #7dd3c0;
+  flex-shrink: 0;
 }
 
 .answer-option input[type="radio"]:checked + label {
@@ -121,6 +128,10 @@ body {
   cursor: pointer;
   font-size: 16px;
   flex: 1;
+  line-height: 1.6;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .answer-option:has(input[type="radio"]:checked) {

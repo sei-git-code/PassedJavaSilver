@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.SessionAttributes;
 
-import com.example.javasilverquiz.model.Question;
+import com.example.javasilverquiz.entity.Question;
 import com.example.javasilverquiz.model.QuizSession;
 import com.example.javasilverquiz.service.QuizService;
 
@@ -111,12 +111,19 @@ public class QuizController {
         Question newQuestion = quizSession.getCurrentQuestion();
         if (newQuestion != null) {
             response.put("success", true);
-            response.put("questionText", newQuestion.getText());
-            response.put("options", newQuestion.getOptions());
+            response.put("questionText", newQuestion.getContent());
+            
+            // 選択肢の内容を取得
+            List<String> options = newQuestion.getChoices().stream()
+                .sorted((c1, c2) -> Integer.compare(c1.getSortOrder(), c2.getSortOrder()))
+                .map(choice -> choice.getContent())
+                .collect(java.util.stream.Collectors.toList());
+            response.put("options", options);
+            
             response.put("currentQuestionNumber", quizSession.getCurrentQuestionIndex() + 1);
             response.put("totalQuestions", quizSession.getTotalQuestions());
             response.put("reviewCount", quizSession.getReviewCount());
-            response.put("selectedAnswer", quizSession.getUserAnswers().get(newQuestion.getId()));
+            response.put("selectedAnswer", quizSession.getUserAnswer(newQuestion.getId()));
         } else {
             response.put("success", false);
             response.put("redirect", "/result");

@@ -28,14 +28,14 @@
     <!-- メインコンテンツ -->
     <main class="main-content">
       <div class="question-container">
-        <div class="question-text" th:text="${currentQuestion.text}">
+        <div class="question-text" th:text="${currentQuestion.content}">
           問題文がここに表示されます。これはサンプルの問題文です。
         </div>
 
         <div class="answer-form">
           <div class="answer-options">
             <div
-              th:each="option, iterStat : ${currentQuestion.options}"
+              th:each="choice, iterStat : ${currentQuestion.choices}"
               class="answer-option"
             >
               <input
@@ -45,7 +45,10 @@
                 th:value="${iterStat.index}"
                 th:checked="${quizSession.userAnswers[currentQuestion.id] != null and quizSession.userAnswers[currentQuestion.id] == iterStat.index}"
               />
-              <label th:for="'answer' + ${iterStat.index}" th:text="${option}">
+              <label
+                th:for="'answer' + ${iterStat.index}"
+                th:text="${choice.content}"
+              >
                 回答選択肢
               </label>
             </div>

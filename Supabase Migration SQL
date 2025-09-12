@@ -1,0 +1,184 @@
+-- ==============================================
+-- 初期スキーマ & RLS 設定 for Quiz App
+-- ==============================================
+
+-- users (Supabase auth.users と同期)
+CREATE TABLE IF NOT EXISTS users (
+  id            UUID PRIMARY KEY, -- auth.users.id と一致
+  email         VARCHAR(255) NOT NULL UNIQUE,
+  display_name  VARCHAR(100),
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- questions
+CREATE TABLE IF NOT EXISTS questions (
+  id           BIGSERIAL PRIMARY KEY,
+  content      TEXT NOT NULL,
+  explanation  TEXT,
+  type         VARCHAR(20) NOT NULL, -- 'single' / 'multiple'
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- choices
+CREATE TABLE IF NOT EXISTS choices (
+  id          BIGSERIAL PRIMARY KEY,
+  question_id BIGINT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+  content     TEXT NOT NULL,
+  is_correct  BOOLEAN NOT NULL DEFAULT false,
+  sort_order  INTEGER DEFAULT 0
+);
+
+-- tags
+CREATE TABLE IF NOT EXISTS tags (
+  id   BIGSERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS question_tags (
+  question_id BIGINT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+  tag_id      BIGINT NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+  PRIMARY KEY (question_id, tag_id)
+);
+
+-- answers
+CREATE TABLE IF NOT EXISTS answers (
+  id          BIGSERIAL PRIMARY KEY,
+  user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question_id BIGINT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+  answered_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  is_correct  BOOLEAN NOT NULL,
+  score       INTEGER DEFAULT 0
+);
+
+-- answer_choices
+CREATE TABLE IF NOT EXISTS answer_choices (
+  id         BIGSERIAL PRIMARY KEY,
+  answer_id  BIGINT NOT NULL REFERENCES answers(id) ON DELETE CASCADE,
+  choice_id  BIGINT NOT NULL REFERENCES choices(id) ON DELETE CASCADE,
+  is_selected BOOLEAN NOT NULL DEFAULT false
+);
+
+-- user_logs
+CREATE TABLE IF NOT EXISTS user_logs (
+  id        BIGSERIAL PRIMARY KEY,
+  user_id   UUID REFERENCES users(id) ON DELETE SET NULL,
+  action    VARCHAR(100) NOT NULL,
+  detail    JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ==============================================
+-- auth.users → public.users 同期トリガー
+-- ==============================================
+
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.users (id, email, display_name)
+  VALUES (
+    NEW.id,
+    NEW.email,
+    COALESCE(NEW.raw_user_meta_data->>'display_name', '')
+  );
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+
+CREATE TRIGGER on_auth_user_created
+AFTER INSERT ON auth.users
+FOR EACH ROW
+EXECUTE FUNCTION public.handle_new_user();
+
+-- ==============================================
+-- RLS 有効化
+-- ==============================================
+
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE questions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE choices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE tags ENABLE ROW LEVEL SECURITY;
+ALTER TABLE question_tags ENABLE ROW LEVEL SECURITY;
+ALTER TABLE answers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE answer_choices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_logs ENABLE ROW LEVEL SECURITY;
+
+-- ==============================================
+-- RLS ポリシー
+-- ==============================================
+
+-- users: 自分の情報のみ
+CREATE POLICY "Users can view themselves"
+  ON users FOR SELECT
+  USING (id = auth.uid());
+
+CREATE POLICY "Users can update themselves"
+  ON users FOR UPDATE
+  USING (id = auth.uid());
+
+-- questions / choices / tags / question_tags
+CREATE POLICY "Anyone can read questions"
+  ON questions FOR SELECT
+  USING (true);
+
+CREATE POLICY "Anyone can read choices"
+  ON choices FOR SELECT
+  USING (true);
+
+CREATE POLICY "Anyone can read tags"
+  ON tags FOR SELECT
+  USING (true);
+
+CREATE POLICY "Anyone can read question_tags"
+  ON question_tags FOR SELECT
+  USING (true);
+
+-- 管理者 (service_role) のみ編集可
+CREATE POLICY "Service role can manage questions"
+  ON questions FOR ALL
+  TO service_role
+  USING (true)
+  WITH CHECK (true);
+
+-- answers: 自分の回答のみ
+CREATE POLICY "Users can read own answers"
+  ON answers FOR SELECT
+  USING (user_id = auth.uid());
+
+CREATE POLICY "Users can insert own answers"
+  ON answers FOR INSERT
+  WITH CHECK (user_id = auth.uid());
+
+-- answer_choices: 自分の回答に紐づくもののみ
+CREATE POLICY "Users can read own answer_choices"
+  ON answer_choices FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM answers
+      WHERE answers.id = answer_choices.answer_id
+      AND answers.user_id = auth.uid()
+    )
+  );
+
+CREATE POLICY "Users can insert own answer_choices"
+  ON answer_choices FOR INSERT
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM answers
+      WHERE answers.id = answer_choices.answer_id
+      AND answers.user_id = auth.uid()
+    )
+  );
+
+-- user_logs: 自分のログのみ
+CREATE POLICY "Users can read own logs"
+  ON user_logs FOR SELECT
+  USING (user_id = auth.uid());
+
+CREATE POLICY "Users can insert own logs"
+  ON user_logs FOR INSERT
+  WITH CHECK (user_id = auth.uid());

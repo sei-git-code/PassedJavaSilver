@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>問題生成管理 - Java Silver クイズ</title>
+    <style>
+      body {
+        font-family: "Hiragino Sans", "ヒラギノ角ゴシック", "Yu Gothic",
+          "メイリオ", sans-serif;
+        background-color: #f8f9fa;
+        margin: 0;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .admin-section {
+        margin-bottom: 30px;
+        padding: 20px;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+      }
+
+      .admin-section h2 {
+        color: #495057;
+        margin-top: 0;
+        margin-bottom: 15px;
+      }
+
+      .btn {
+        background-color: #7dd3c0;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        transition: background-color 0.3s;
+      }
+
+      .btn:hover {
+        background-color: #6bc4b1;
+      }
+
+      .btn-danger {
+        background-color: #e74c3c;
+      }
+
+      .btn-danger:hover {
+        background-color: #c0392b;
+      }
+
+      .btn:disabled {
+        background-color: #95a5a6;
+        cursor: not-allowed;
+      }
+
+      .status {
+        margin-top: 15px;
+        padding: 10px;
+        border-radius: 5px;
+        display: none;
+      }
+
+      .status.success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .status.error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      .progress {
+        width: 100%;
+        height: 20px;
+        background-color: #e9ecef;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 10px;
+        display: none;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background-color: #7dd3c0;
+        width: 0%;
+        transition: width 0.3s;
+      }
+
+      .info-box {
+        background-color: #e3f2fd;
+        border: 1px solid #bbdefb;
+        border-radius: 5px;
+        padding: 15px;
+        margin-bottom: 20px;
+      }
+
+      .info-box h3 {
+        margin-top: 0;
+        color: #1976d2;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: #7dd3c0;
+        text-decoration: none;
+      }
+
+      .back-link:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <a href="/" class="back-link">← クイズに戻る</a>
+
+      <h1>問題生成管理</h1>
+
+      <div class="info-box">
+        <h3>📚 問題生成について</h3>
+        <p>
+          Java
+          Silver試験の模擬問題を500問自動生成します。以下のカテゴリから問題が作成されます：
+        </p>
+        <ul>
+          <li><strong>基本文法</strong>: 80問（変数、演算子、制御文など）</li>
+          <li>
+            <strong>オブジェクト指向</strong>:
+            80問（クラス、継承、ポリモーフィズムなど）
+          </li>
+          <li><strong>例外処理</strong>: 60問（try-catch、例外の種類など）</li>
+          <li>
+            <strong>コレクションフレームワーク</strong>:
+            60問（List、Map、Setなど）
+          </li>
+          <li>
+            <strong>String・Wrapper</strong>:
+            50問（文字列操作、ラッパークラスなど）
+          </li>
+          <li>
+            <strong>I/O・NIO</strong>: 40問（ファイル操作、ストリームなど）
+          </li>
+          <li>
+            <strong>Lambda・Stream</strong>: 50問（関数型プログラミングなど）
+          </li>
+          <li><strong>並行処理</strong>: 40問（Thread、synchronizedなど）</li>
+          <li>
+            <strong>上級トピック</strong>:
+            40問（アノテーション、リフレクションなど）
+          </li>
+        </ul>
+      </div>
+
+      <div class="admin-section">
+        <h2>🚀 問題生成</h2>
+        <p>
+          500問のJava
+          Silver模擬問題をデータベースに生成します。処理には時間がかかる場合があります。
+        </p>
+
+        <button id="generateBtn" class="btn" onclick="generateQuestions()">
+          500問の問題を生成する
+        </button>
+
+        <div class="progress" id="progress">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="status" id="status"></div>
+      </div>
+
+      <div class="admin-section">
+        <h2>🗑️ データ管理</h2>
+        <p>
+          既存の問題データをクリアします（注意：この操作は元に戻せません）。
+        </p>
+
+        <button id="clearBtn" class="btn btn-danger" onclick="clearQuestions()">
+          問題をクリアする
+        </button>
+
+        <div class="status" id="clearStatus"></div>
+      </div>
+    </div>
+
+    <script>
+      function generateQuestions() {
+        const generateBtn = document.getElementById("generateBtn");
+        const progress = document.getElementById("progress");
+        const progressBar = document.getElementById("progressBar");
+        const status = document.getElementById("status");
+
+        // ボタンを無効化
+        generateBtn.disabled = true;
+        generateBtn.textContent = "生成中...";
+
+        // プログレスバーを表示
+        progress.style.display = "block";
+
+        // プログレスバーをアニメーション
+        let progressValue = 0;
+        const progressInterval = setInterval(() => {
+          progressValue += Math.random() * 10;
+          if (progressValue > 90) progressValue = 90;
+          progressBar.style.width = progressValue + "%";
+        }, 200);
+
+        // リクエスト送信
+        fetch("/admin/generate-500-questions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            clearInterval(progressInterval);
+            progressBar.style.width = "100%";
+
+            if (data.success) {
+              status.className = "status success";
+              status.innerHTML = `
+                        <strong>✅ 成功！</strong><br>
+                        ${data.message}<br>
+                        <strong>処理時間:</strong> ${data.duration}<br>
+                        <strong>生成問題数:</strong> ${data.questions}問
+                    `;
+            } else {
+              status.className = "status error";
+              status.innerHTML = `<strong>❌ エラー:</strong> ${data.message}`;
+            }
+
+            status.style.display = "block";
+          })
+          .catch((error) => {
+            clearInterval(progressInterval);
+            status.className = "status error";
+            status.innerHTML = `<strong>❌ エラー:</strong> リクエストに失敗しました: ${error.message}`;
+            status.style.display = "block";
+          })
+          .finally(() => {
+            // ボタンを有効化
+            generateBtn.disabled = false;
+            generateBtn.textContent = "500問の問題を生成する";
+
+            // 3秒後にプログレスバーを非表示
+            setTimeout(() => {
+              progress.style.display = "none";
+              progressBar.style.width = "0%";
+            }, 3000);
+          });
+      }
+
+      function clearQuestions() {
+        const clearBtn = document.getElementById("clearBtn");
+        const clearStatus = document.getElementById("clearStatus");
+
+        if (
+          !confirm("本当に問題をクリアしますか？この操作は元に戻せません。")
+        ) {
+          return;
+        }
+
+        clearBtn.disabled = true;
+        clearBtn.textContent = "クリア中...";
+
+        fetch("/admin/clear-questions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              clearStatus.className = "status success";
+              clearStatus.innerHTML = `<strong>✅ 成功！</strong> ${data.message}`;
+            } else {
+              clearStatus.className = "status error";
+              clearStatus.innerHTML = `<strong>❌ エラー:</strong> ${data.message}`;
+            }
+            clearStatus.style.display = "block";
+          })
+          .catch((error) => {
+            clearStatus.className = "status error";
+            clearStatus.innerHTML = `<strong>❌ エラー:</strong> リクエストに失敗しました: ${error.message}`;
+            clearStatus.style.display = "block";
+          })
+          .finally(() => {
+            clearBtn.disabled = false;
+            clearBtn.textContent = "問題をクリアする";
+          });
+      }
+    </script>
+  </body>
+</html>
